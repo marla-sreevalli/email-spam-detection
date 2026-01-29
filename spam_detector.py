@@ -7,7 +7,7 @@ from sklearn.metrics import accuracy_score
 # Load dataset
 data = pd.read_csv("spam.csv")
 
-# Convert labels to numbers
+# Convert labels to numbers (spam = 1, ham = 0)
 data['label'] = data['label'].map({'ham': 0, 'spam': 1})
 
 # Split data
@@ -24,23 +24,17 @@ X_test_vec = vectorizer.transform(X_test)
 model = MultinomialNB()
 model.fit(X_train_vec, y_train)
 
-# Prediction
-y_pred = model.predict(X_test_vec)
-
-# Accuracy
-accuracy = accuracy_score(y_test, y_pred)
+# Optional: print model accuracy (can remove for LinkedIn demo)
+accuracy = accuracy_score(y_test, model.predict(X_test_vec))
 print("Model Accuracy:", accuracy)
 
-# User input testing
-while True:
-    msg = input("\nEnter a message (or type 'exit'): ")
-    if msg.lower() == 'exit':
-        break
+# User input
+msg = input("Enter a message: ")
+msg_vec = vectorizer.transform([msg])
+result = model.predict(msg_vec)
 
-    msg_vec = vectorizer.transform([msg])
-    result = model.predict(msg_vec)
-
-    if result[0] == 1:
-        print("🚨 Spam Message Detected")
-    else:
-        print("✅ Ham (Not Spam) Message")
+# Print only SPAM or HAM
+if result[0] == 1:
+    print("SPAM")
+else:
+    print("HAM")
